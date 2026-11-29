@@ -193,7 +193,7 @@ tr.clickable:hover td { background: #f1faf3; }
 .badge-unrecorded { background: #eef2f1; color: #475569; border: 1px dashed #cbd5d1; }
 .badge-restock, .badge-admin { background: var(--info-soft); color: #1d4ed8; }
 /* request statuses: same colours as the status palette */
-.badge-pending { background: #fef3c7; color: #b45309; }
+.badge-pending, .badge-queued, .badge-sending { background: #fef3c7; color: #b45309; }
 .badge-approved { background: #dcfce7; color: #15803d; }
 .badge-dispensed { background: var(--primary-soft); color: var(--st-completed); }
 .badge-fulfilled { background: #d1fae5; color: #047857; }

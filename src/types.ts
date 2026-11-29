@@ -231,7 +231,7 @@ export interface SmsNotification {
   type?: string | null;
   message: string;
   channel: string;
-  status: 'sent' | 'failed' | 'logged';
+  status: 'sent' | 'failed' | 'logged' | 'queued' | 'sending';
   sent_at: string;
   /** null = not read yet */
   read_at: string | null;

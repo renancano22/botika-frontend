@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
+import PageErrorBoundary from './components/PageErrorBoundary';
 import { AuthProvider } from './auth';
 import ScrollManager from './components/ScrollManager';
 import { DialogHost, Toaster } from './components/feedback';
@@ -15,7 +16,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <ScrollManager />
       <AuthProvider>
-        <App />
+        <PageErrorBoundary><App /></PageErrorBoundary>
         <Toaster />
         <DialogHost />
       </AuthProvider>

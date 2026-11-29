@@ -17,6 +17,7 @@ const BADGE_LABEL: Record<string, string> = {
   near_expiry: 'Near expiry', expired: 'Expired', ok: 'Valid', empty: 'Empty (0 left)',
   pending: 'Pending', approved: 'Approved', rejected: 'Rejected', dispensed: 'Dispensed',
   fulfilled: 'Fulfilled', cancelled: 'Cancelled', app: 'In-app only', sent: 'Sent', failed: 'Failed', logged: 'Logged (no SMS key)',
+  queued: 'Queued', sending: 'Sending',
   medicine: 'Medicine', restock: 'Restock', admin: 'Administrator', staff: 'Pharmacy Staff', resident: 'Resident',
 };
 

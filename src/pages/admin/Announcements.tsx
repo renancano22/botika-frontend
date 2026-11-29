@@ -1,5 +1,5 @@
 import ResponsiveTable from '../../components/ResponsiveTable';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api, describeError, formatDate } from '../../api';
 import { Pagination, rowNo, useDebounced, usePagedApi } from '../../components/Pagination';
 import { Hl } from '../../components/SearchHighlight';
@@ -25,9 +25,11 @@ export default function Announcements() {
   const [sort, setSort] = useState<'newest' | 'oldest'>('newest');
   const badRange = !!from && !!to && from > to;
   const term = useDebounced(search.trim()); // what the log was searched for (marked in the rows)
+  const [watchQueued, setWatchQueued] = useState(false);
   const log = usePagedApi<SmsNotification>('/notifications',
-    { search: term, status, ...(badRange ? { from: to, to: from } : { from, to }), sort }, { table: 'sms-log', refreshMs: 30000 });
+    { search: term, status, ...(badRange ? { from: to, to: from } : { from, to }), sort }, { table: 'sms-log', refreshMs: watchQueued ? 5000 : 30000 });
   const { data, errorInfo, loading, reload, rows, meta } = log;
+  useEffect(() => { setWatchQueued(rows.some((n) => n.status === 'queued' || n.status === 'sending')); }, [rows]);
   const filtered = !!search.trim() || !!status || !!from || !!to;
   const [message, setMessage] = useState('');
   const [category, setCategory] = useState('general');
@@ -50,9 +52,12 @@ export default function Announcements() {
         setBusy(true);
         try {
           const res = await api.post('/notifications/announce', { message, category });
-          const r = res.data as { total: number; sent: number; failed: number; logged: number };
+          const r = res.data as { total: number; sent: number; failed: number; logged: number; queued?: number };
           if (r.failed > 0) {
             toast.warning('Announcement sent with problems', { description: `${r.sent} of ${r.total} SMS sent. ${r.failed} could not be delivered${r.logged ? `, ${r.logged} saved in the log only` : ''}.` });
+          } else if (r.queued) {
+            setWatchQueued(true);
+            toast.success('Announcement queued', { description: `${r.queued} SMS queued. You can use other pages while they send. Keep the textbee phone online.${r.logged ? ` ${r.logged} saved without SMS.` : ''}` });
           } else {
             toast.success('Announcement sent', { description: `Sent to ${r.sent} resident${r.sent === 1 ? '' : 's'}${r.logged ? ` (${r.logged} saved in the log only, no SMS sent)` : ''}.` });
           }
@@ -94,6 +99,8 @@ export default function Announcements() {
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status">
             <option value="">All statuses</option>
             <option value="sent">Sent</option>
+            <option value="queued">Queued</option>
+            <option value="sending">Sending</option>
             <option value="failed">Failed</option>
             <option value="logged">Logged (no SMS key)</option>
             <option value="app">In-app only</option>

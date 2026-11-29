@@ -1,34 +1,36 @@
-import type { ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { LoadError } from './components/feedback';
 import AccessDenied from './components/AccessDenied';
-import Permissions from './pages/admin/Permissions';
-import ChangePasswordRequired from './pages/ChangePasswordRequired';
-import AccountProfile from './pages/AccountProfile';
 import { useAuth } from './auth';
 import Layout from './components/Layout';
 import type { Role } from './types';
 import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import Users from './pages/admin/Users';
-import Reports from './pages/admin/Reports';
-import Analytics from './pages/admin/Analytics';
-import Announcements from './pages/admin/Announcements';
-import StaffDashboard from './pages/staff/StaffDashboard';
-import Dispense from './pages/staff/Dispense';
-import ResidentDashboard from './pages/resident/ResidentDashboard';
-import ResidentMedicines from './pages/resident/ResidentMedicines';
-import MyNotifications from './pages/resident/MyNotifications';
-import Profile from './pages/resident/Profile';
-import MyRequests from './pages/resident/MyRequests';
-import RequestDetail from './pages/resident/RequestDetail';
-import NotificationDetail from './pages/resident/NotificationDetail';
-import Medicines from './pages/shared/Medicines';
-import Inventory from './pages/shared/Inventory';
-import Requests from './pages/shared/Requests';
-import DispensingRecords from './pages/shared/DispensingRecords';
+
+// Download a page when it is opened, instead of loading charts, QR scanning and reports at login.
+const Permissions = lazy(() => import('./pages/admin/Permissions'));
+const ChangePasswordRequired = lazy(() => import('./pages/ChangePasswordRequired'));
+const AccountProfile = lazy(() => import('./pages/AccountProfile'));
+const Register = lazy(() => import('./pages/Register'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const Users = lazy(() => import('./pages/admin/Users'));
+const Reports = lazy(() => import('./pages/admin/Reports'));
+const Analytics = lazy(() => import('./pages/admin/Analytics'));
+const Announcements = lazy(() => import('./pages/admin/Announcements'));
+const StaffDashboard = lazy(() => import('./pages/staff/StaffDashboard'));
+const Dispense = lazy(() => import('./pages/staff/Dispense'));
+const ResidentDashboard = lazy(() => import('./pages/resident/ResidentDashboard'));
+const ResidentMedicines = lazy(() => import('./pages/resident/ResidentMedicines'));
+const MyNotifications = lazy(() => import('./pages/resident/MyNotifications'));
+const Profile = lazy(() => import('./pages/resident/Profile'));
+const MyRequests = lazy(() => import('./pages/resident/MyRequests'));
+const RequestDetail = lazy(() => import('./pages/resident/RequestDetail'));
+const NotificationDetail = lazy(() => import('./pages/resident/NotificationDetail'));
+const Medicines = lazy(() => import('./pages/shared/Medicines'));
+const Inventory = lazy(() => import('./pages/shared/Inventory'));
+const Requests = lazy(() => import('./pages/shared/Requests'));
+const DispensingRecords = lazy(() => import('./pages/shared/DispensingRecords'));
 
 /** Pages for some roles only: other roles see Access Denied. */
 function Guard({ roles, children }: { roles: Role[]; children: ReactElement }) {
@@ -76,10 +78,10 @@ export default function App() {
   const role = user?.role;
 
   // Temporary default password (first log-in): nothing else opens until the user changes it.
-  if (user?.must_change_password) return <ChangePasswordRequired />;
+  if (user?.must_change_password) return <Suspense fallback={<div className="app-loading" role="status">Loading…</div>}><ChangePasswordRequired /></Suspense>;
 
   return (
-    <Routes>
+    <Suspense fallback={<div className="app-loading" role="status">Loading page…</div>}><Routes>
       <Route path="/" element={<Navigate to={user ? '/dashboard' : '/login'} replace />} />
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
       <Route path="/register" element={user ? <Navigate to="/dashboard" replace /> : <Register />} />
@@ -108,6 +110,6 @@ export default function App() {
         <Route path="/forecasting" element={<Navigate to="/analytics?tab=forecast" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
-    </Routes>
+    </Routes></Suspense>
   );
 }

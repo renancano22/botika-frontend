@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ROLE_LABEL } from '../api';
 import { useAuth } from '../auth';
@@ -201,7 +201,7 @@ export default function Layout() {
       </aside>
 
       <main className={`content${user.role === 'resident' && location.pathname !== '/profile' ? ' resident-ui' : ''}`}>
-        <Outlet />
+        <Suspense fallback={<div className="page" role="status">Loading page…</div>}><Outlet /></Suspense>
       </main>
     </div>
   );
