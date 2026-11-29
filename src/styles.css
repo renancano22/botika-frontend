@@ -521,7 +521,8 @@ input[type='password']::-ms-reveal, input[type='password']::-ms-clear { display:
 .qr-reader .msg { width: 100%; text-align: left; }
 .qr-video { width: 100%; border-radius: 18px; overflow: hidden; background: #0f1f1b; box-shadow: 0 0 0 4px var(--primary-soft), var(--shadow-md); }
 .qr-video:empty { display: none; }
-.qr-video video { display: block; width: 100% !important; height: auto !important; object-fit: cover; }
+/* Mirror the preview only; QR decoding still reads the original camera frames. */
+.qr-video video { display: block; width: 100% !important; height: auto !important; object-fit: cover; transform: scaleX(-1); }
 .qr-hint { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .resident-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .resident-info small, .resident-info strong { display: block; }
